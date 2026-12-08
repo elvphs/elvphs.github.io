@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secret Santa</title>
-<meta name="claude:search" content="A Christmas Secret Santa website. Guests join with their name, email and a wish list of gift ideas or links, and receive a secret code. A row of cute festive critters with names shows who has joined. On the second tab they enter the code to unwrap a glowing gift that reveals who they are buying for. It looks like a snowy evergreen night lit by warm candlelight.">
+<meta name="claude:search" content="A Christmas Secret Santa website. Guests join with their name, email and a wish list of gift ideas or links, and receive a secret code. A row of cute festive critters with names shows who has joined. On the second tab they enter the code to shake a snow globe whose settling snow reveals who they are buying for. It looks like a snowy evergreen night lit by warm candlelight.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,17 +87,29 @@
   <!-- UNWRAP -->
   <section class="card" id="view-unwrap" hidden>
     <form id="unwrapForm" novalidate>
-      <div class="gift" id="gift" aria-hidden="true">
-        <div class="lid"><span class="bow l"></span><span class="bow r"></span></div>
-        <div class="box"></div>
-        <div class="sparks"></div>
+      <div class="globe" id="gift" aria-hidden="true">
+        <div class="sphere">
+          <div class="gname" id="gname"></div>
+          <svg class="scene" viewBox="0 0 200 90" preserveAspectRatio="xMidYMax meet">
+            <ellipse cx="100" cy="96" rx="120" ry="30" fill="#f4faf8"/>
+            <path d="M100 14 120 50h-9l15 22H74l15-22h-9z" fill="#14573f"/>
+            <path d="M100 14l6 11q-3 3-6 0q-3 3-6 0z" fill="#f4faf8"/>
+            <rect x="95" y="72" width="10" height="9" fill="#6b4224"/>
+            <path d="M46 82l9-13 9 13zM138 84l10-14 10 14z" fill="#1e7a55"/>
+            <rect x="60" y="74" width="14" height="10" rx="2" fill="#c8283a"/><path d="M67 74v10M60 79h14" stroke="#ffd76a" stroke-width="2"/>
+          </svg>
+          <div class="flakes"></div>
+          <div class="sparks"></div>
+          <span class="shine"></span>
+        </div>
+        <div class="gbase"></div>
       </div>
       <h2>Reveal your giftee</h2>
       <p class="lead">Enter the secret code from your email.</p>
       <label for="code" class="sr">Secret code</label>
       <input id="code" class="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TINSEL-7K3QP">
       <p class="error" id="unwrapError" role="alert"></p>
-      <button class="primary" id="unwrapBtn" type="submit">Reveal</button>
+      <button class="primary" id="unwrapBtn" type="submit">Shake to reveal</button>
     </form>
 
     <div id="result" hidden aria-live="polite"></div>

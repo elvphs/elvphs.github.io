@@ -109,10 +109,15 @@
 
   /* ---------- unwrap ---------- */
   const gift = $("gift");
-  gift.querySelector(".sparks").innerHTML = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2, d = 60 + (i % 3) * 22;
-    return `<i style="--x:calc(-50% + ${Math.round(Math.cos(a) * d)}px);--y:calc(-50% + ${Math.round(Math.sin(a) * d - 30)}px);animation-delay:${(i % 4) * 60}ms"></i>`;
+  gift.querySelector(".sparks").innerHTML = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2, d = 50 + (i % 3) * 16;
+    return `<i style="--x:calc(-50% + ${Math.round(Math.cos(a) * d)}px);--y:calc(-50% + ${Math.round(Math.sin(a) * d)}px);animation-delay:${(i % 4) * 60}ms"></i>`;
   }).join("");
+  gift.querySelector(".flakes").innerHTML = Array.from({ length: 26 }, () => {
+    const r = Math.random;
+    return `<i style="--x:${(r() * 100).toFixed(0)}%;--s:${(2 + r() * 3).toFixed(1)}px;--d:${(5 + r() * 5).toFixed(1)}s;--delay:${(-r() * 10).toFixed(1)}s;--sway:${(r() * 30 - 15).toFixed(0)}px;--sway2:${(r() * 100 - 20).toFixed(0)}px"></i>`;
+  }).join("");
+  const gname = $("gname");
 
   $("code").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""); });
 
@@ -120,23 +125,25 @@
     e.preventDefault();
     const code = $("code").value.trim().toUpperCase();
     const err = $("unwrapError"), out = $("result"), btn = $("unwrapBtn");
-    err.textContent = ""; out.hidden = true; gift.classList.remove("open");
+    err.textContent = ""; out.hidden = true; gift.classList.remove("open"); gname.innerHTML = "";
     if (code.length < 6) return (err.textContent = "Type the full code from your email.");
-    btn.disabled = true; btn.textContent = "Untying the ribbon…"; gift.classList.add("wiggle");
+    btn.disabled = true; btn.textContent = "Shaking the snow globe…"; gift.classList.add("wiggle");
     try {
       const [r] = await Promise.all([api("reveal", { code }), new Promise((ok) => setTimeout(ok, 1200))]);
       if (!r.ok) throw new Error(r.error);
       gift.classList.remove("wiggle");
       if (!r.drawn) {
+        gname.innerHTML = `<small>Hello, ${esc(r.you)}!</small>Still in Santa's hat`;
+        gift.classList.add("open");
         out.innerHTML = `<h2>Hello, ${esc(r.you)}!</h2><p class="lead">Your code works, but the names are still in Santa's hat. ${esc(CFG.drawNote)} Come back after the draw to reveal your giftee.</p>`;
       } else {
-        gift.classList.add("open");
         const p = r.recipient;
+        gname.innerHTML = `<small>You're gifting</small>${esc(p.name)}`;
+        gift.classList.add("open");
         const items = (p.items || []).map((it) => isUrl(it)
           ? `<li><a href="${esc(it)}" target="_blank" rel="noopener noreferrer">${esc(host(it))}</a><small>${esc(it)}</small></li>`
           : `<li>${esc(it)}</li>`).join("");
-        out.innerHTML = `<p class="lead">${esc(r.you)}, you are the Secret Santa for</p>
-          <div class="reveal-name">${esc(p.name)}</div>
+        out.innerHTML = `<p class="lead">${esc(r.you)}, you are the Secret Santa for <strong>${esc(p.name)}</strong>!</p>
           <h2>Their wish list</h2><ul class="wishlist">${items || "<li>No wishes listed. Surprise them!</li>"}</ul>
           ${p.notes ? `<p class="notes"><strong>Hints:</strong> ${esc(p.notes)}</p>` : ""}
           <p class="hint">Shh! Keep it secret.${CFG.budget ? " Budget " + esc(CFG.budget) + "." : ""}</p>`;
@@ -146,7 +153,7 @@
       gift.classList.remove("wiggle");
       err.textContent = ex.message || "Something went wrong. Please try again.";
     } finally {
-      btn.disabled = false; btn.textContent = "Reveal";
+      btn.disabled = false; btn.textContent = "Shake to reveal";
     }
   });
 

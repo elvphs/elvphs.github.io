@@ -92,19 +92,28 @@ button, a.primary { font: inherit; cursor: pointer; }
 .code { text-align: center; font: 800 22px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* The gift */
-.gift { position: relative; width: 130px; height: 130px; margin: 0 auto 14px; }
-.box, .lid { position: absolute; left: 50%; translate: -50% 0; border-radius: 8px; }
-.box { bottom: 0; width: 104px; height: 78px; background: linear-gradient(90deg, transparent 43%, var(--gold) 43% 57%, transparent 57%), linear-gradient(160deg, #e0394c, #8d1424); box-shadow: 0 14px 30px rgba(0, 0, 0, .4); }
-.lid { bottom: 74px; width: 118px; height: 26px; z-index: 1; background: linear-gradient(90deg, transparent 44%, var(--gold) 44% 56%, transparent 56%), linear-gradient(#f04a5c, #b3202f); transition: transform .7s cubic-bezier(.3, 1.6, .5, 1); }
-.bow { position: absolute; bottom: 22px; width: 30px; height: 22px; border: 6px solid var(--gold); border-radius: 50% 50% 0 50%; }
-.bow.l { left: 28px; rotate: -20deg; } .bow.r { right: 28px; rotate: 20deg; border-radius: 50% 50% 50% 0; }
-.gift.wiggle { animation: wiggle .5s ease-in-out infinite; }
-@keyframes wiggle { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
-.gift.open .lid { transform: translateY(-46px) rotate(-18deg); }
+/* The snow globe */
+.globe { position: relative; width: 210px; margin: 0 auto 14px; }
+.sphere { position: relative; width: 210px; height: 210px; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #2d6f8f, #17425a 70%, #0e2c3d);
+  box-shadow: inset -12px -16px 36px rgba(0, 0, 0, .45), inset 8px 10px 30px rgba(255, 255, 255, .12), 0 0 40px rgba(255, 215, 106, .18);
+  border: 2px solid rgba(255, 255, 255, .25); }
+.shine { position: absolute; left: 22%; top: 12%; width: 34%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .45), transparent); transform: rotate(-25deg); pointer-events: none; }
+.scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; transition: opacity .6s; }
+.gbase { width: 176px; height: 40px; margin: -10px auto 0; border-radius: 10px 10px 20px 20px; background: linear-gradient(#a86b35, #6b4224); box-shadow: 0 10px 24px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .2); position: relative; }
+.gbase::after { content: ""; position: absolute; left: 14px; right: 14px; top: 12px; height: 4px; border-radius: 2px; background: var(--gold); opacity: .7; }
+.gname { position: absolute; inset: 22% 10% auto; z-index: 2; font: 700 clamp(22px, 6vw, 28px)/1.05 "Mountains of Christmas", Georgia, serif; color: #fff; text-shadow: 0 0 16px rgba(255, 215, 106, .95); opacity: 0; transform: scale(.8); transition: opacity 1s .5s, transform 1s .5s; overflow-wrap: anywhere; }
+.gname small { display: block; font: 600 12px/1.3 Nunito, sans-serif; color: var(--soft); text-shadow: none; margin-bottom: 4px; }
+.globe.open .gname { opacity: 1; transform: none; }
+.flakes i { position: absolute; top: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .9; animation: drift var(--d) linear var(--delay) infinite; }
+@keyframes drift { to { transform: translate(var(--sway), 220px); } }
+.globe.wiggle { animation: shake .45s ease-in-out infinite; transform-origin: 50% 100%; }
+.globe.wiggle .flakes i { animation: swirl .9s ease-in-out var(--delay) infinite alternate; top: 40%; }
+@keyframes shake { 25% { rotate: -7deg; } 75% { rotate: 7deg; } }
+@keyframes swirl { from { transform: translate(-50px, 60px); } to { transform: translate(var(--sway2), -70px); } }
 .sparks { position: absolute; inset: 0; pointer-events: none; }
-.sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); opacity: 0; }
-.gift.open .sparks i { animation: burst 1.1s ease-out forwards; }
+.sparks i { position: absolute; left: 50%; top: 40%; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); opacity: 0; }
+.globe.open .sparks i { animation: burst 1.2s ease-out forwards; }
 @keyframes burst { 0% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4); } }
 
 #result { text-align: center; margin-top: 36px; padding-top: 28px; border-top: 1px dashed var(--line); }
@@ -134,7 +143,6 @@ footer { text-align: center; color: rgba(201, 216, 207, .7); font-size: 13px; pa
 @keyframes pop { 0% { transform: translateY(18px) scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .star, .gift.wiggle { animation: none; }
-  .lid { transition: none; }
+  .star, .globe.wiggle, .flakes i { animation: none; }
   .crew li.new { animation: none; }
 }
