@@ -29,6 +29,71 @@ If you change `Code.gs` later, use Deploy > Manage deployments > edit > Version:
   - **Resend a code…**: for anyone who lost their email.
   - **Undo the draw**: clears matches and reopens sign-ups.
 
+## Making changes
+
+Quick guide to which file does what:
+
+| To change… | Edit | Where it updates |
+|---|---|---|
+| Event name, budget, exchange date, draw note | `config.js` | Website |
+| Page text: headings, labels, intro, tab names | `index.html` | Website |
+| Colors, fonts, spacing, gift box look | `style.css` | Website |
+| Messages after clicking, critter names, demo samples | `app.js` | Website |
+| Email wording, sender name, draw rules | `backend/Code.gs` | Apps Script (redeploy!) |
+
+Website files: edit on GitHub (open the file, click the pencil, commit). The live site updates in about a minute.
+`Code.gs`: edit it in the Sheet's **Extensions > Apps Script**, save, then **Deploy > Manage deployments > ✏️ > Version: New version > Deploy**. Copy the change into `backend/Code.gs` here too, so the repo stays in sync.
+
+### Examples
+
+**Change the budget or date** (`config.js`):
+```js
+budget: "$40",
+exchangeDate: "Saturday, December 20",
+```
+
+**Change the intro line on the Join tab** (`index.html`, search for `class="lead"`):
+```html
+<p class="lead">Tell your Santa what would make your season bright. …</p>
+```
+
+**Rename the tabs** (`index.html`):
+```html
+<a href="#join" id="tab-join" role="tab">Join the exchange</a>
+<a href="#unwrap" id="tab-unwrap" role="tab">Reveal your giftee</a>
+```
+If you rename "Reveal your giftee", also update the matching `<h2>` just below the code box and the line in `Code.gs` that says `go to <b>Reveal your giftee</b>`.
+
+**Change the example name in the form** (`index.html`):
+```html
+placeholder="Cindy Lou Who"
+```
+
+**Change the colors** (`style.css`, top of the file):
+```css
+--night: #0a2a22;   /* background pine green */
+--gold: #ffd76a;    /* glow, titles */
+--berry: #c8283a;   /* buttons, active tab */
+```
+
+**Rename the critters in the sleigh** (`app.js`, search for `CRITTERS`). Keep it 8 names, in this order, because each one matches a drawing:
+```js
+const CRITTERS = ["Snowman", "Reindeer", "Penguin", "Gingerbread", "Polar bear", "Fox", "Owl", "Elf"];
+```
+
+**Change the email sign-off or sender** (`Code.gs`, then redeploy):
+```js
+name: 'The ElvPHs',                         // sender name (appears twice)
+'With love,<br>the ElvPHs 🧝'               // sign-off at the bottom
+```
+
+**Change an email subject** (`Code.gs`, then redeploy):
+```js
+subject: '🎄 Your ' + EVENT_NAME + ' secret code',
+```
+
+**Try changes safely:** set `apiUrl: ""` in `config.js` on your own computer and open `index.html` in a browser. It runs in demo mode with a test panel, and nothing is emailed.
+
 ## Good to know
 
 - Gmail accounts can send about 100 emails a day through Apps Script, plenty for a group.
