@@ -223,6 +223,8 @@
     if (!still) requestAnimationFrame(frame);
   }
   addEventListener("resize", () => { size(); if (still) frame(); });
+  // Snow piles up on the trees over a couple of minutes; skip straight to the end for reduced motion.
+  if (still) { const pines = document.querySelector(".pines"); try { pines.pauseAnimations(); pines.setCurrentTime(300); } catch {} }
   size(); frame();
 
   /* ---------- start ---------- */
