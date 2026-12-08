@@ -9,10 +9,10 @@
  */
 
 const SITE_URL = 'https://elvphs.github.io/'; // where people unwrap their person
-const EVENT_NAME = 'Secret Santa 2026';
+const EVENT_NAME = 'Secret Santa 2027';
 const BUDGET = '$25–30';
-const EXCHANGE_DATE = 'Friday, December 25';
-const SIGNUP_DEADLINE = 'Sunday, December 13'; // shown in the invite email
+const EXCHANGE_DATE = 'Saturday, December 25';
+const SIGNUP_DEADLINE = 'Sunday, December 12'; // shown in the invite email
 const SHEET_NAME = 'Participants';
 const HEADERS = ['Joined', 'Name', 'Email', 'Wish list', 'Hints', 'Secret code', 'Gives to (email)', "Can't draw (emails, comma separated)"];
 const COL = { joined: 0, name: 1, email: 2, items: 3, notes: 4, code: 5, givesTo: 6, exclude: 7 };

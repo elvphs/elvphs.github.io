@@ -10,7 +10,7 @@ A magical Christmas Secret Santa page. People open the link, join with their nam
 
 ## Setup (about 10 minutes)
 
-1. **Sheet.** Create a new Google Sheet (e.g. "Secret Santa 2026").
+1. **Sheet.** Create a new Google Sheet (e.g. "Secret Santa 2027").
 2. **Script.** In the Sheet: Extensions > Apps Script. Delete the starter code, paste all of `backend/Code.gs`, and set `SITE_URL` and `EVENT_NAME` at the top. Save.
 3. **Deploy.** Deploy > New deployment > type **Web app**. Execute as **Me**, Who has access **Anyone**. Deploy, approve the Google permission prompts (it needs Sheets and "send email as you"), and copy the Web app URL (ends in `/exec`).
 4. **Connect the site.** Paste that URL into `apiUrl` in `config.js`. Set the budget, date and event name there too.

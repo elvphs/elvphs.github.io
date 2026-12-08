@@ -6,8 +6,8 @@ window.SANTA = {
   apiUrl: "https://script.google.com/macros/s/AKfycbyxy3wZix1hOB6mzx6kGh2vrXYZ4DFwQKBE5SZx5FFu2WZkcUoaXqG-QxG4abHkFLdt/exec",
 
   // Guesses: change to match your group.
-  eventName: "Secret Santa 2026",
+  eventName: "Secret Santa 2027",
   budget: "$25–30",
-  exchangeDate: "Friday, December 25",
+  exchangeDate: "Saturday, December 25",
   drawNote: "Names are drawn once everyone has joined."
 };
