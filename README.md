@@ -24,6 +24,7 @@ If you change `Code.gs` later, use Deploy > Manage deployments > edit > Version:
 - Share the site link. Each person who joins gets an email with a code like `TINSEL-7K3QP`. Joining again with the same email updates their wish list and resends the same code.
 - Optional: in the Sheet's last column, list emails someone must not draw (partners, etc.).
 - Reload the Sheet to see the **🎅 Secret Santa** menu:
+  - **Send invites…**: paste guest emails and it sends them a styled invite from The ElvPHs (set `SIGNUP_DEADLINE` at the top of Code.gs first).
   - **Draw names**: makes one big loop so nobody gets themselves or a simple swap, respects exclusions, and hides the "Gives to" column so you can play too. Sign-ups close after the draw.
   - **Email everyone: names are drawn**: tells everyone to go unwrap.
   - **Resend a code…**: for anyone who lost their email.

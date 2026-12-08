@@ -10,6 +10,9 @@
 
 const SITE_URL = 'https://elvphs.github.io/'; // where people unwrap their person
 const EVENT_NAME = 'Secret Santa 2026';
+const BUDGET = '$25–30';
+const EXCHANGE_DATE = 'Friday, December 25';
+const SIGNUP_DEADLINE = 'Friday, December 19'; // shown in the invite email
 const SHEET_NAME = 'Participants';
 const HEADERS = ['Joined', 'Name', 'Email', 'Wish list', 'Hints', 'Secret code', 'Gives to (email)', "Can't draw (emails, comma separated)"];
 const COL = { joined: 0, name: 1, email: 2, items: 3, notes: 4, code: 5, givesTo: 6, exclude: 7 };
@@ -89,6 +92,8 @@ function reveal_(req) {
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('🎅 Secret Santa')
+    .addItem('Send invites…', 'sendInvites')
+    .addSeparator()
     .addItem('Draw names', 'drawNames')
     .addItem('Email everyone: names are drawn', 'emailDrawDone')
     .addItem('Resend a code…', 'resendCode')
@@ -96,6 +101,44 @@ function onOpen() {
     .addItem('Undo the draw', 'resetDraw')
     .addToUi();
   sheet_();
+}
+
+function sendInvites() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.prompt('Send invites', 'Paste the email addresses to invite, separated by commas, spaces or new lines:', ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  const emails = res.getResponseText().split(/[\s,;]+/).map(function (e) { return e.trim().toLowerCase(); })
+    .filter(function (e, i, a) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && a.indexOf(e) === i; });
+  if (!emails.length) return ui.alert('No valid email addresses found.');
+  const left = MailApp.getRemainingDailyQuota();
+  if (emails.length > left) return ui.alert('Google lets you send ' + left + ' more emails today, but you listed ' + emails.length + '. Send fewer now and the rest tomorrow.');
+  if (ui.alert('Send the invite to ' + emails.length + ' people?\n\n' + emails.join(', '), ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  emails.forEach(function (to) {
+    MailApp.sendEmail({ to: to, name: 'The ElvPHs', subject: "🎄 You're invited to " + EVENT_NAME + '!', htmlBody: inviteHtml_() });
+  });
+  ui.alert('Invites sent to ' + emails.length + ' people. 🎁');
+}
+
+function inviteHtml_() {
+  const li = 'style="margin:0 0 10px"';
+  const body =
+    '<p>It\'s that time of year again, and you\'re invited to our Secret Santa gift exchange! 🎁</p>' +
+    '<p style="text-align:center;margin:22px 0"><a href="' + SITE_URL + '" style="display:inline-block;background:#c8283a;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:12px;border:1px solid #ffd76a">Join the exchange</a></p>' +
+    '<p style="color:#ffd76a;font-weight:bold;margin-bottom:6px">How it works</p><ol style="padding-left:20px;margin-top:0">' +
+    '<li ' + li + '>Go to <a href="' + SITE_URL + '" style="color:#ffd76a">' + SITE_URL + '</a> and click <b>Join the exchange</b>.</li>' +
+    '<li ' + li + '>Enter your name, your email and a few gift ideas (or links to things you\'d love).</li>' +
+    '<li ' + li + '>You\'ll get an email from <b>The ElvPHs</b> with your secret code. Keep it safe! (Peek in spam if you don\'t see it.)</li>' +
+    '<li ' + li + '>Once everyone has joined, names are drawn and you\'ll hear from us. Then open <b>Reveal your giftee</b>, enter your code, and see who you\'re shopping for and their wish list.</li></ol>' +
+    '<p style="background:rgba(255,215,106,.1);border-radius:12px;padding:12px 14px">✏️ <b>Changed your mind about a gift?</b> Fill out the form again with the same email. Your new wish list replaces the old one and your code stays the same. You can make changes any time before names are drawn.</p>' +
+    '<table role="presentation" style="width:100%;border-collapse:collapse;margin:18px 0;text-align:center"><tr>' +
+    '<td style="padding:10px;border:1px dashed #ffd76a;border-radius:12px"><div style="color:#c9d8cf;font-size:13px">Budget</div><div style="color:#ffd76a;font-size:20px;font-weight:bold">' + esc_(BUDGET) + '</div></td>' +
+    '<td style="width:10px"></td>' +
+    '<td style="padding:10px;border:1px dashed #ffd76a;border-radius:12px"><div style="color:#c9d8cf;font-size:13px">Sign up by</div><div style="color:#ffd76a;font-size:16px;font-weight:bold">' + esc_(SIGNUP_DEADLINE) + '</div></td>' +
+    '<td style="width:10px"></td>' +
+    '<td style="padding:10px;border:1px dashed #ffd76a;border-radius:12px"><div style="color:#c9d8cf;font-size:13px">Gift exchange</div><div style="color:#ffd76a;font-size:16px;font-weight:bold">' + esc_(EXCHANGE_DATE) + '</div></td>' +
+    '</tr></table>' +
+    '<p>You can watch everyone hop into the sleigh on the site as they join. Can\'t wait to see who\'s in!</p>';
+  return letter_('friend', body).replace('<p>Dear friend,</p>', '<p>Hi there!</p>');
 }
 
 function drawNames() {
