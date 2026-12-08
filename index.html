@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa</title>
+<meta name="claude:search" content="A Christmas Secret Santa website. Guests join with their name, email and a wish list of gift ideas or links, and receive a secret code. A row of cute festive critters with names shows who has joined. On the second tab they enter the code to unwrap a glowing gift that reveals who they are buying for. It looks like a snowy evergreen night lit by warm candlelight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="c0" viewBox="0 0 48 48"><circle cx="24" cy="33" r="10" fill="#fff"/><circle cx="24" cy="18" r="7.5" fill="#fff"/><rect x="17" y="7" width="14" height="4" rx="1" fill="#1b1b1b"/><rect x="19.5" y="1.5" width="9" height="7" rx="1" fill="#1b1b1b"/><circle cx="21.5" cy="17" r="1.2" fill="#222"/><circle cx="26.5" cy="17" r="1.2" fill="#222"/><path d="M24 19.5l6 1.5-6 1z" fill="#f08a24"/><path d="M15 25h18" stroke="#c8283a" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="31" r="1.2" fill="#222"/><circle cx="24" cy="36" r="1.2" fill="#222"/></symbol>
+  <symbol id="c1" viewBox="0 0 48 48"><path d="M17 14c-3-5-8-6-10-9M14 10l-5 1M31 14c3-5 8-6 10-9M34 10l5 1" stroke="#8a5a2b" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="13" cy="19" rx="4" ry="2.5" fill="#a86d38"/><ellipse cx="35" cy="19" rx="4" ry="2.5" fill="#a86d38"/><ellipse cx="24" cy="27" rx="10" ry="13" fill="#b9793e"/><ellipse cx="24" cy="35" rx="7" ry="5.5" fill="#e2b88a"/><circle cx="20" cy="23" r="1.6" fill="#222"/><circle cx="28" cy="23" r="1.6" fill="#222"/><circle cx="24" cy="32" r="3.6" fill="#e0262f"/><circle cx="23" cy="31" r="1" fill="#fff" opacity=".7"/></symbol>
+  <symbol id="c2" viewBox="0 0 48 48"><ellipse cx="24" cy="27" rx="13" ry="16" fill="#1f2a33"/><ellipse cx="24" cy="31" rx="8.5" ry="11" fill="#fff"/><circle cx="20.5" cy="20" r="1.6" fill="#fff"/><circle cx="27.5" cy="20" r="1.6" fill="#fff"/><circle cx="20.5" cy="20" r=".8" fill="#111"/><circle cx="27.5" cy="20" r=".8" fill="#111"/><path d="M21 23.5h6l-3 3.5z" fill="#f5a524"/><path d="M14 9q10-8 20 0l-2 4H16z" fill="#c8283a"/><circle cx="35" cy="8" r="3" fill="#fff"/></symbol>
+  <symbol id="c3" viewBox="0 0 48 48"><path d="M24 4a7 7 0 0 1 4.5 12.4H34a4 4 0 0 1 0 8h-4V31l5 8a4 4 0 0 1-7 4l-4-6-4 6a4 4 0 0 1-7-4l5-8v-6.6h-4a4 4 0 0 1 0-8h5.5A7 7 0 0 1 24 4z" fill="#b8733a"/><circle cx="21.5" cy="10" r="1.2" fill="#fff"/><circle cx="26.5" cy="10" r="1.2" fill="#fff"/><path d="M21 13.5q3 2 6 0" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="24" cy="22" r="1.4" fill="#c8283a"/><circle cx="24" cy="27" r="1.4" fill="#2e9e5b"/><path d="M11 20.5h3M34 20.5h3" stroke="#fff" stroke-width="1.2" stroke-dasharray="1 1.2"/></symbol>
+  <symbol id="c4" viewBox="0 0 48 48"><circle cx="13" cy="14" r="5" fill="#f4f1ea"/><circle cx="35" cy="14" r="5" fill="#f4f1ea"/><circle cx="13" cy="14" r="2.3" fill="#d9d2c4"/><circle cx="35" cy="14" r="2.3" fill="#d9d2c4"/><circle cx="24" cy="26" r="14" fill="#f4f1ea"/><ellipse cx="24" cy="31" rx="6.5" ry="5" fill="#e6dfd2"/><ellipse cx="24" cy="28.5" rx="2.6" ry="1.9" fill="#222"/><circle cx="19" cy="22.5" r="1.5" fill="#222"/><circle cx="29" cy="22.5" r="1.5" fill="#222"/><path d="M11 36q13 8 26 0v4H11z" fill="#2e9e5b"/></symbol>
+  <symbol id="c5" viewBox="0 0 48 48"><path d="M9 8l7 9M39 8l-7 9" stroke="#e46a1f" stroke-width="6" stroke-linecap="round"/><path d="M8 18q16-10 32 0L24 42z" fill="#ef7a2a"/><path d="M12 24q6 2 12 18q6-16 12-18q-6 6-12 6t-12-6z" fill="#fff4e8"/><circle cx="18.5" cy="23" r="1.5" fill="#222"/><circle cx="29.5" cy="23" r="1.5" fill="#222"/><ellipse cx="24" cy="38.5" rx="2" ry="1.5" fill="#222"/></symbol>
+  <symbol id="c6" viewBox="0 0 48 48"><path d="M12 12l4 5M36 12l-4 5" stroke="#7b5636" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="28" rx="13" ry="15" fill="#8f6640"/><ellipse cx="24" cy="33" rx="8" ry="9" fill="#d9bf98"/><circle cx="18.5" cy="21" r="5" fill="#fff"/><circle cx="29.5" cy="21" r="5" fill="#fff"/><circle cx="18.5" cy="21" r="2.2" fill="#222"/><circle cx="29.5" cy="21" r="2.2" fill="#222"/><path d="M22.5 25h3L24 28z" fill="#f5a524"/></symbol>
+  <symbol id="c7" viewBox="0 0 48 48"><path d="M10 20Q22 -2 40 6q-6 2-8 14z" fill="#2e9e5b"/><circle cx="41" cy="6" r="3.2" fill="#ffd76a"/><path d="M9 20h30" stroke="#c8283a" stroke-width="4" stroke-linecap="round"/><path d="M8 24l-4-5 5 1zM40 24l4-5-5 1z" fill="#f2c7a5"/><ellipse cx="24" cy="30" rx="13" ry="12" fill="#f6d2b4"/><circle cx="19" cy="28" r="1.5" fill="#222"/><circle cx="29" cy="28" r="1.5" fill="#222"/><circle cx="16" cy="33" r="2.2" fill="#f19a9a" opacity=".7"/><circle cx="32" cy="33" r="2.2" fill="#f19a9a" opacity=".7"/><path d="M21 34q3 3 6 0" stroke="#7a3b2e" stroke-width="1.4" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="top">
+  <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><radialGradient id="sg"><stop offset="0" stop-color="#fff8d6"/><stop offset=".6" stop-color="#ffd76a"/><stop offset="1" stop-color="#f0a92e"/></radialGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="#ffd76a" opacity=".18"/>
+    <path d="M50 8 61 38 93 40 68 60 77 92 50 74 23 92 32 60 7 40 39 38Z" fill="url(#sg)"/>
+  </svg>
+  <h1 id="eventName">Secret Santa</h1>
+  <p class="sub" id="eventMeta">Gift budget $25–30 · Exchange on Friday, December 25</p>
+  <nav class="tabs" role="tablist">
+    <a href="#join" id="tab-join" role="tab">Join the exchange</a>
+    <a href="#unwrap" id="tab-unwrap" role="tab">Reveal your giftee</a>
+  </nav>
+</header>
+
+<main>
+  <div class="demo" id="demoBar" hidden>
+    Demo mode: nothing is emailed yet, entries stay in this browser, and your code shows on screen.
+  </div>
+
+  <!-- JOIN -->
+  <section class="card" id="view-join" hidden>
+    <form id="joinForm" novalidate>
+      <h2>Make your wish</h2>
+      <p class="lead">Tell your Santa what would make your season bright. We'll email you a secret code right away. Once enough people have signed up, we'll draw names and let you know, and your code will reveal your giftee.</p>
+
+      <label for="name">Your name</label>
+      <input id="name" name="name" autocomplete="name" maxlength="60" required placeholder="Cindy Lou Who">
+
+      <label for="email">Email for your secret code</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="cindylou@whoville.com">
+
+      <fieldset>
+        <legend>Your wish list</legend>
+        <p class="hint">A gift idea or a link to it, one per line.</p>
+        <ol id="wishes"></ol>
+        <button type="button" class="ghost" id="addWish">+ Add another wish</button>
+      </fieldset>
+
+      <label for="notes">Little hints for your Santa <span class="opt">(optional)</span></label>
+      <textarea id="notes" maxlength="500" rows="3" placeholder="Sizes, favorite colors, things you already have…"></textarea>
+
+      <p class="error" id="joinError" role="alert"></p>
+      <button class="primary" id="joinBtn" type="submit">Send my wish to the North Pole</button>
+    </form>
+
+    <div class="done" id="joinDone" hidden>
+      <svg viewBox="0 0 120 120" class="env" aria-hidden="true">
+        <rect x="14" y="34" width="92" height="62" rx="8" fill="#f6ead0"/>
+        <path d="M14 42 60 74 106 42" fill="none" stroke="#c9a46a" stroke-width="4"/>
+        <circle cx="60" cy="72" r="11" fill="#b3202f"/><path d="M55 72h10M60 67v10" stroke="#ffd76a" stroke-width="3"/>
+      </svg>
+      <h2 id="doneTitle">Your wish is on its way</h2>
+      <p id="doneText">Check your inbox for a secret code. Keep it safe: it unlocks the person you will be gifting.</p>
+      <p class="codebox" id="demoCode" hidden></p>
+      <a class="primary" href="#unwrap">Go to the reveal tab</a>
+      <button type="button" class="ghost" id="editAgain">Change my wish list</button>
+    </div>
+  </section>
+
+  <!-- UNWRAP -->
+  <section class="card" id="view-unwrap" hidden>
+    <form id="unwrapForm" novalidate>
+      <div class="gift" id="gift" aria-hidden="true">
+        <div class="lid"><span class="bow l"></span><span class="bow r"></span></div>
+        <div class="box"></div>
+        <div class="sparks"></div>
+      </div>
+      <h2>Reveal your giftee</h2>
+      <p class="lead">Enter the secret code from your email.</p>
+      <label for="code" class="sr">Secret code</label>
+      <input id="code" class="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TINSEL-7K3QP">
+      <p class="error" id="unwrapError" role="alert"></p>
+      <button class="primary" id="unwrapBtn" type="submit">Reveal</button>
+    </form>
+
+    <div id="result" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- WHO'S IN -->
+  <section class="card sleigh" id="sleigh" aria-live="polite">
+    <h2 id="sleighTitle">Who's in the sleigh</h2>
+    <p class="hint center" id="sleighHint">Everyone who joins hops in here with a festive critter. Matches stay secret.</p>
+    <ul class="crew" id="crew"></ul>
+  </section>
+
+  <!-- DEMO ORGANIZER -->
+  <section class="card small" id="demoAdmin" hidden>
+    <h2>Organizer test panel</h2>
+    <p class="hint">Only shown in demo mode. In the real setup you draw names from the Google Sheet menu.</p>
+    <p id="demoCount"></p>
+    <div class="row">
+      <button type="button" class="ghost" id="demoSeed">Add 4 sample people</button>
+      <button type="button" class="ghost" id="demoDraw">Draw names</button>
+      <button type="button" class="ghost" id="demoReset">Start over</button>
+    </div>
+    <ul id="demoCodes" class="codes"></ul>
+  </section>
+</main>
+
+<svg class="pines" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><path id="pine" d="M0 0 22 34h-12l26 30h-14l30 34H-52l30-34h-14l26-30h-12Z"/></defs>
+  <g fill="#06251c">
+    <use href="#pine" x="60" y="70"/><use href="#pine" x="190" y="40"/>
+    <use href="#pine" x="330" y="76"/><use href="#pine" x="470" y="52"/><use href="#pine" x="620" y="80"/>
+    <use href="#pine" x="760" y="46"/><use href="#pine" x="900" y="72"/><use href="#pine" x="1040" y="50"/><use href="#pine" x="1160" y="78"/>
+  </g>
+  <rect y="146" width="1200" height="14" fill="#eef4f2"/>
+</svg>
+<footer>Made with a little North Pole magic.</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
