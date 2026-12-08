@@ -227,6 +227,7 @@ function sendCode_(name, email, code, again) {
 
 function letter_(name, body) {
   return '<div style="font-family:Georgia,serif;max-width:520px;margin:auto;padding:28px;background:#0a2a22;color:#fbf5e6;border-radius:18px">' +
+    '<p style="text-align:center;margin:0 0 6px"><img src="' + SITE_URL + 'elf.png" width="96" height="96" alt="The ElvPHs" style="border-radius:50%"></p>' +
     '<h1 style="color:#ffd76a;font-size:30px;margin:0 0 12px;text-align:center">✨ ' + esc_(EVENT_NAME) + ' ✨</h1>' +
     '<p>Dear ' + esc_(name) + ',</p>' + body + '<p style="color:#c9d8cf">With love,<br>the ElvPHs 🧝</p></div>';
 }
