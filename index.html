@@ -33,6 +33,16 @@
   </svg>
   <h1 id="eventName">Secret Santa</h1>
   <p class="sub" id="eventMeta">Gift budget $25–30 · Exchange on Friday, December 25</p>
+  <div class="countdown" id="countdown" hidden>
+    <div class="cd-tiles" role="timer" aria-live="off">
+      <div class="cd-tile"><b id="cdD">0</b><span>days</span></div>
+      <div class="cd-tile"><b id="cdH">0</b><span>hours</span></div>
+      <div class="cd-tile"><b id="cdM">0</b><span>min</span></div>
+      <div class="cd-tile"><b id="cdS">0</b><span>sec</span></div>
+    </div>
+    <p class="cd-label" id="cdLabel">until the gift exchange 🎁</p>
+    <p class="cd-deadline" id="cdDeadline" hidden></p>
+  </div>
   <nav class="tabs" role="tablist">
     <a href="#join" id="tab-join" role="tab">Join the exchange</a>
     <a href="#unwrap" id="tab-unwrap" role="tab">Reveal your giftee</a>

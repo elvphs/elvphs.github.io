@@ -13,6 +13,11 @@ const EVENT_NAME = 'Secret Santa 2026';
 const BUDGET = '$25–30';
 const EXCHANGE_DATE = 'Friday, December 25';
 const SIGNUP_DEADLINE = 'Sunday, December 13'; // shown in the invite email
+// Automatic reminders (Sheet menu > Reminders > Turn on automatic reminders).
+// Times use this script's time zone (Project Settings in Apps Script).
+const SIGNUP_REMINDER_AT = '2026-12-13T10:00:00'; // "last call" to invited people who haven't joined
+const GIFT_REMINDER_AT = '2026-12-20T10:00:00';   // "got your gift yet?" to everyone, after the draw
+const EXCHANGE_DAY = '2026-12-25T00:00:00';       // used to count the days left
 const SHEET_NAME = 'Participants';
 const HEADERS = ['Joined', 'Name', 'Email', 'Wish list', 'Hints', 'Secret code', 'Gives to (email)', "Can't draw (emails, comma separated)"];
 const COL = { joined: 0, name: 1, email: 2, items: 3, notes: 4, code: 5, givesTo: 6, exclude: 7 };
@@ -160,6 +165,13 @@ function onOpen() {
     .addItem('Email everyone: names are drawn', 'emailDrawDone')
     .addItem('Resend a code…', 'resendCode')
     .addSeparator()
+    .addSubMenu(SpreadsheetApp.getUi().createMenu('Reminders')
+      .addItem('Send sign-up reminder now…', 'sendSignupReminder')
+      .addItem('Send gift reminder now', 'sendGiftReminder')
+      .addSeparator()
+      .addItem('Turn on automatic reminders', 'turnOnReminders')
+      .addItem('Turn off automatic reminders', 'turnOffReminders'))
+    .addSeparator()
     .addItem('Undo the draw', 'resetDraw')
     .addToUi();
   sheet_();
@@ -178,6 +190,7 @@ function sendInvites() {
   emails.forEach(function (to) {
     MailApp.sendEmail({ to: to, name: 'The ElvPHs', subject: "🎄 You're invited to " + EVENT_NAME + '!', htmlBody: inviteHtml_() });
   });
+  rememberInvites_(emails);
   ui.alert('Invites sent to ' + emails.length + ' people. 🎁');
 }
 
@@ -201,6 +214,149 @@ function inviteHtml_() {
     '</tr></table>' +
     '<p>You can watch everyone hop into the sleigh on the site as they join. Can\'t wait to see who\'s in!</p>';
   return letter_('friend', body).replace('<p>Dear friend,</p>', '<p>Hi there!</p>');
+}
+
+/* ---------------- reminders ---------------- */
+
+const INVITE_SHEET = 'Invites';
+
+// Keeps a hidden list of everyone invited, so the sign-up reminder knows who hasn't joined.
+function rememberInvites_(emails) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(INVITE_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(INVITE_SHEET);
+    sh.getRange(1, 1, 1, 2).setValues([['Invited (email)', 'When']]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.hideSheet();
+  }
+  const have = invited_();
+  emails.filter(function (e) { return have.indexOf(e) < 0; }).forEach(function (e) { sh.appendRow([e, new Date()]); });
+}
+
+function invited_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(INVITE_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); }).filter(String);
+}
+
+// Asks for the invite list once if invites went out before this feature existed.
+function askForInvites_(ui) {
+  if (invited_().length) return true;
+  const res = ui.prompt('Who did you invite?', "I don't have your invite list yet. Paste the email addresses you invited (commas, spaces or new lines). People who already joined are skipped automatically.", ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return false;
+  const emails = res.getResponseText().split(/[\s,;]+/).map(function (e) { return e.trim().toLowerCase(); })
+    .filter(function (e, i, a) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && a.indexOf(e) === i; });
+  if (!emails.length) { ui.alert('No valid email addresses found.'); return false; }
+  rememberInvites_(emails);
+  return true;
+}
+
+function notJoinedYet_() {
+  const joined = rows_(sheet_()).map(function (r) { return String(r[COL.email]).toLowerCase(); });
+  return invited_().filter(function (e) { return joined.indexOf(e) < 0; });
+}
+
+function signupReminderSend_(emails) {
+  emails.forEach(function (to) {
+    MailApp.sendEmail({ to: to, name: 'The ElvPHs', subject: '⏳ Last call for ' + EVENT_NAME + '!', htmlBody: signupReminderHtml_() });
+  });
+}
+
+function signupReminderHtml_() {
+  const body =
+    '<p>The sleigh is almost full, and there\'s still a seat with your name on it! 🛷</p>' +
+    '<p>Sign-ups for ' + esc_(EVENT_NAME) + ' close on <b style="color:#ffd76a">' + esc_(SIGNUP_DEADLINE) + '</b>. It only takes a minute: add your name, your email and a few gift ideas.</p>' +
+    '<p style="text-align:center;margin:22px 0"><a href="' + SITE_URL + '" style="display:inline-block;background:#c8283a;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:12px;border:1px solid #ffd76a">Join the exchange</a></p>' +
+    '<p style="color:#c9d8cf;font-size:13px">Budget ' + esc_(BUDGET) + ' · Gift exchange on ' + esc_(EXCHANGE_DATE) + '. Not joining this year? No worries, just ignore this email.</p>';
+  return letter_('friend', body).replace('<p>Dear friend,</p>', '<p>Hi there!</p>');
+}
+
+function giftReminderSend_(rows) {
+  const days = daysLeft_();
+  rows.forEach(function (r) {
+    MailApp.sendEmail({
+      to: r[COL.email], name: 'The ElvPHs',
+      subject: '🎁 ' + (days > 1 ? days + ' days' : days === 1 ? '1 day' : 'Almost time') + ' until ' + EVENT_NAME + '!',
+      htmlBody: giftReminderHtml_(r[COL.name], r[COL.code], days)
+    });
+  });
+}
+
+function giftReminderHtml_(name, code, days) {
+  const when = days > 1 ? 'only <b style="color:#ffd76a">' + days + ' days</b> away' : days === 1 ? '<b style="color:#ffd76a">tomorrow</b>' : 'almost here';
+  return letter_(name,
+    '<p>The gift exchange is ' + when + ' (' + esc_(EXCHANGE_DATE) + ')! Have you found something for your giftee yet? 🎄</p>' +
+    '<p>Need a reminder of who it is, or another peek at their wish list? Go to <a href="' + SITE_URL + '#unwrap" style="color:#ffd76a">' + SITE_URL + '</a>, open <b>Reveal your giftee</b> and enter your code:</p>' +
+    codeBlock_(code) +
+    '<p>Stuck on a size or a color? Use the <b>Ask anonymously</b> tab and the ElvPHs will pass your question along without saying who it\'s from.</p>' +
+    '<p style="color:#c9d8cf;font-size:13px">Budget ' + esc_(BUDGET) + '. Already wrapped and ready? You\'re a star ⭐ Ignore this email.</p>');
+}
+
+function daysLeft_() {
+  const tz = Session.getScriptTimeZone();
+  const today = new Date(Utilities.formatDate(new Date(), tz, "yyyy-MM-dd'T'00:00:00"));
+  return Math.max(0, Math.round((new Date(EXCHANGE_DAY) - today) / 86400000));
+}
+
+function sendSignupReminder() {
+  const ui = SpreadsheetApp.getUi();
+  if (isDrawn_(rows_(sheet_()))) return ui.alert('Names are already drawn, so sign-ups are closed.');
+  if (!askForInvites_(ui)) return;
+  const to = notJoinedYet_();
+  if (!to.length) return ui.alert('Everyone you invited has already joined! 🎉');
+  if (ui.alert('Send the "last call" reminder to ' + to.length + " people who haven't joined yet?\n\n" + to.join(', '), ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  signupReminderSend_(to);
+  ui.alert('Reminder sent to ' + to.length + ' people.');
+}
+
+function sendGiftReminder() {
+  const ui = SpreadsheetApp.getUi();
+  const rows = rows_(sheet_());
+  if (!isDrawn_(rows)) return ui.alert('Draw names first.');
+  if (ui.alert('Send the "got your gift yet?" reminder to all ' + rows.length + ' people?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  giftReminderSend_(rows);
+  ui.alert('Reminder sent to ' + rows.length + ' people.');
+}
+
+function turnOnReminders() {
+  const ui = SpreadsheetApp.getUi();
+  const now = new Date(), a = new Date(SIGNUP_REMINDER_AT), b = new Date(GIFT_REMINDER_AT);
+  const fmt = function (d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), "EEEE, MMMM d 'at' h:mm a"); };
+  const plan = [];
+  if (a > now) { if (!askForInvites_(ui)) return; plan.push('Sign-up "last call": ' + fmt(a) + " (only to invited people who haven't joined)"); }
+  if (b > now) plan.push('Gift reminder: ' + fmt(b) + ' (everyone, only if names are drawn)');
+  if (!plan.length) return ui.alert('Both reminder times have already passed. Change SIGNUP_REMINDER_AT and GIFT_REMINDER_AT at the top of the script.');
+  if (ui.alert('Turn on these automatic reminders?\n\n' + plan.join('\n'), ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  clearReminderTriggers_();
+  if (a > now) ScriptApp.newTrigger('autoSignupReminder').timeBased().at(a).create();
+  if (b > now) ScriptApp.newTrigger('autoGiftReminder').timeBased().at(b).create();
+  ui.alert('Reminders are on. ⏰ You can turn them off from the same menu.');
+}
+
+function turnOffReminders() {
+  const n = clearReminderTriggers_();
+  SpreadsheetApp.getUi().alert(n ? 'Automatic reminders are off.' : 'No automatic reminders were on.');
+}
+
+function clearReminderTriggers_() {
+  let n = 0;
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (['autoSignupReminder', 'autoGiftReminder'].indexOf(t.getHandlerFunction()) >= 0) { ScriptApp.deleteTrigger(t); n++; }
+  });
+  return n;
+}
+
+// Run by the timers above. They check again at send time, so nothing goes out at the wrong moment.
+function autoSignupReminder() {
+  if (isDrawn_(rows_(sheet_()))) return;
+  const to = notJoinedYet_();
+  if (to.length) signupReminderSend_(to);
+}
+
+function autoGiftReminder() {
+  const rows = rows_(sheet_());
+  if (isDrawn_(rows)) giftReminderSend_(rows);
 }
 
 function drawNames() {

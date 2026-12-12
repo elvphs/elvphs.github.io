@@ -28,6 +28,9 @@ If you change `Code.gs` later, use Deploy > Manage deployments > edit > Version:
   - **Draw names**: makes one big loop so nobody gets themselves or a simple swap, respects exclusions, and hides the "Gives to" column so you can play too. Sign-ups close after the draw.
   - **Email everyone: names are drawn**: tells everyone to go unwrap.
   - **Resend a code…**: for anyone who lost their email.
+  - **Reminders > Send sign-up reminder now…**: a "last call" email to invited people who haven't joined yet. The first time, it asks for your invite list if you sent invites before this existed.
+  - **Reminders > Send gift reminder now**: a "got your gift yet?" email to everyone, with their code. Only after the draw.
+  - **Reminders > Turn on / Turn off automatic reminders**: sends both reminders by themselves at the times set in `SIGNUP_REMINDER_AT` and `GIFT_REMINDER_AT` at the top of `Code.gs`. Turning them on asks Google for one more permission (to run on a timer).
   - **Undo the draw**: clears matches and reopens sign-ups.
 
 ## Making changes
@@ -100,3 +103,6 @@ subject: '🎄 Your ' + EVENT_NAME + ' secret code',
 - Gmail accounts can send about 100 emails a day through Apps Script, plenty for a group.
 - Codes are random enough that guessing is impractical, and wrong guesses are slowed down.
 - Anyone with edit access to the Sheet could peek at matches, so keep the Sheet to yourself.
+
+### Countdown
+The countdown under the title comes from `countdownTo` and `signupDeadline` in `config.js`. Change the dates there, or set `countdownTo: ""` to hide it.

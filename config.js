@@ -9,5 +9,10 @@ window.SANTA = {
   eventName: "Secret Santa 2026",
   budget: "$25–30",
   exchangeDate: "Friday, December 25",
+
+  // Countdown on the home page (in each visitor's own time zone).
+  // Leave countdownTo empty to hide it. Leave signupDeadline empty to skip that line.
+  countdownTo: "2026-12-25T00:00",
+  signupDeadline: "2026-12-13T23:59",
   drawNote: "Names are drawn once everyone has joined."
 };

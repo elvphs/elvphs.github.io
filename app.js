@@ -11,6 +11,41 @@
   document.title = CFG.eventName;
   $("eventMeta").textContent = [CFG.budget && "Gift budget " + CFG.budget, CFG.exchangeDate && "Exchange on " + CFG.exchangeDate].filter(Boolean).join(" · ");
 
+  /* ---------- countdown ---------- */
+  const goal = CFG.countdownTo ? new Date(CFG.countdownTo) : null;
+  const deadline = CFG.signupDeadline ? new Date(CFG.signupDeadline) : null;
+  if (goal && !isNaN(goal)) {
+    $("countdown").hidden = false;
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const now = Date.now(), left = goal - now;
+      if (left <= 0) {
+        $("countdown").classList.add("done");
+        $("countdown").querySelector(".cd-tiles").hidden = true;
+        $("cdLabel").textContent = "🎄 It's gift exchange day! Merry Christmas! 🎄";
+        $("cdDeadline").hidden = true;
+        return false;
+      }
+      const t = Math.floor(left / 1000);
+      $("cdD").textContent = Math.floor(t / 86400);
+      $("cdH").textContent = pad(Math.floor(t / 3600) % 24);
+      $("cdM").textContent = pad(Math.floor(t / 60) % 60);
+      $("cdS").textContent = pad(t % 60);
+      if (deadline && !isNaN(deadline)) {
+        const d = deadline - now;
+        $("cdDeadline").hidden = false;
+        if (d <= 0) $("cdDeadline").textContent = "Sign-ups are closed. The elves are drawing names! ✨";
+        else {
+          const h = Math.floor(d / 3600000), days = Math.floor(h / 24);
+          $("cdDeadline").textContent = "⏳ Sign-ups close in " +
+            (days >= 1 ? days + (days === 1 ? " day" : " days") + (h % 24 ? " " + (h % 24) + " hr" : "") : h >= 1 ? h + (h === 1 ? " hour" : " hours") : Math.max(1, Math.ceil(d / 60000)) + " min");
+        }
+      }
+      return true;
+    };
+    if (tick()) { const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000); }
+  }
+
   /* ---------- views (#join / #unwrap) ---------- */
   function route() {
     const v = { "#unwrap": "unwrap", "#ask": "ask" }[location.hash] || "join";

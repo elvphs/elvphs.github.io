@@ -43,6 +43,21 @@ h1 {
   text-shadow: 0 0 24px rgba(255, 215, 106, .55), 0 2px 0 #7a4b0c;
 }
 .sub { margin: 0 0 20px; color: var(--soft); }
+.countdown { margin: -6px auto 22px; }
+.cd-tiles { display: inline-flex; gap: 10px; }
+.cd-tile {
+  width: 72px; padding: 10px 0 8px; border-radius: 16px; text-align: center;
+  background: rgba(0, 0, 0, .28); border: 1px solid var(--line);
+  box-shadow: 0 0 22px rgba(255, 215, 106, .1), inset 0 1px 0 rgba(255, 255, 255, .06);
+  position: relative;
+}
+.cd-tile::before { content: ""; position: absolute; left: 8px; right: 8px; top: -5px; height: 9px; border-radius: 9px 9px 4px 4px; background: #fff; opacity: .92; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.cd-tile b { display: block; font: 800 30px/1 Nunito, system-ui, sans-serif; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(255, 215, 106, .5); }
+.cd-tile span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); }
+.cd-label { margin: 10px 0 0; color: var(--ink); font-weight: 700; }
+.cd-deadline { display: inline-block; margin: 8px 0 0; padding: 4px 14px; border-radius: 999px; background: rgba(200, 40, 58, .25); border: 1px solid rgba(200, 40, 58, .6); color: #ffe3e6; font-size: 14px; font-weight: 700; }
+.countdown.done .cd-label { font: 700 26px/1.2 "Mountains of Christmas", Georgia, serif; color: var(--gold); }
+@media (max-width: 420px) { .cd-tile { width: 62px; } .cd-tile b { font-size: 25px; } .cd-tiles { gap: 7px; } }
 .tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); }
 .tabs a { color: var(--soft); text-decoration: none; font-weight: 800; padding: 10px 20px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
 .tabs a[aria-selected=true] { background: linear-gradient(var(--berry), var(--berry2)); color: #fff; box-shadow: 0 0 18px rgba(200, 40, 58, .55); }
