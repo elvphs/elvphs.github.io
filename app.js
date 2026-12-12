@@ -13,8 +13,8 @@
 
   /* ---------- views (#join / #unwrap) ---------- */
   function route() {
-    const v = location.hash === "#unwrap" ? "unwrap" : "join";
-    for (const k of ["join", "unwrap"]) {
+    const v = { "#unwrap": "unwrap", "#ask": "ask" }[location.hash] || "join";
+    for (const k of ["join", "unwrap", "ask"]) {
       $("view-" + k).hidden = k !== v;
       $("tab-" + k).setAttribute("aria-selected", k === v);
     }
@@ -41,6 +41,14 @@
       Object.assign(p, { name, email: email.toLowerCase(), items, notes });
       save(s);
       return { ok: true, updated, code: p.code };
+    },
+    message({ code, text, dir }) {
+      const s = load();
+      const me = s.people.find((x) => x.code === code);
+      if (!me) return { ok: false, error: "That code doesn't match any elf on our list. Check your email and try again." };
+      if (!s.drawn) return { ok: false, error: "Names haven't been drawn yet, so there's nobody to message. Check back after the draw!" };
+      const to = dir === "toGiftee" ? s.people.find((x) => x.email === me.givesTo) : s.people.find((x) => x.givesTo === me.email);
+      return { ok: true, toName: dir === "toGiftee" ? to.name : "your Secret Santa", demoTo: to.name };
     },
     count() {
       const s = load();
@@ -149,6 +157,40 @@
       btn.disabled = false; btn.textContent = "Reveal";
     }
   });
+
+  /* ---------- ask anonymously ---------- */
+  const askCopy = {
+    toGiftee: ["Your giftee gets your question from The ElvPHs and can answer you here.", "Your question", "Do you prefer tea or coffee?"],
+    toSanta: ["Got a question from your Santa? Answer it here. It goes to them from The ElvPHs, and they never see your email.", "Your answer", "Tea, please! Anything with chai."]
+  };
+  const dirNow = () => document.querySelector('input[name="dir"]:checked').value;
+  function syncAsk() { const [h, l, ph] = askCopy[dirNow()]; $("askHint").textContent = h; $("askLabel").textContent = l; $("askText").placeholder = ph; }
+  for (const r of document.querySelectorAll('input[name="dir"]')) r.addEventListener("change", syncAsk);
+  $("askCode").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""); });
+  $("askForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = $("askCode").value.trim(), text = $("askText").value.trim(), dir = dirNow();
+    const err = $("askError"), btn = $("askBtn");
+    err.textContent = "";
+    if (code.length < 6) return (err.textContent = "Type the full secret code from your email.", $("askCode").focus());
+    if (!text) return (err.textContent = dir === "toGiftee" ? "Write your question first." : "Write your answer first.", $("askText").focus());
+    btn.disabled = true; btn.textContent = "Elves on the way…";
+    try {
+      const r = await api("message", { code, text, dir });
+      if (!r.ok) throw new Error(r.error);
+      $("askForm").hidden = true; $("askDone").hidden = false;
+      $("askDoneText").textContent = dir === "toGiftee"
+        ? `The ElvPHs are delivering your question to ${r.toName}. They won't see who asked. If they answer, it will arrive in your inbox from The ElvPHs.`
+        : "The ElvPHs are delivering your answer to your Secret Santa. Your identity stays hidden too.";
+      if (DEMO && r.demoTo) $("askDoneText").textContent += ` (Demo: in real life this would be emailed to ${r.demoTo}.)`;
+      $("askText").value = "";
+    } catch (ex) {
+      err.textContent = ex.message || "Something went wrong. Please try again.";
+    } finally {
+      btn.disabled = false; btn.textContent = "Send via the ElvPHs";
+    }
+  });
+  $("askAgain").onclick = () => { $("askDone").hidden = true; $("askForm").hidden = false; };
 
   /* ---------- who's in the sleigh ---------- */
   const CRITTERS = ["Snowman", "Reindeer", "Penguin", "Gingerbread", "Polar bear", "Fox", "Owl", "Elf"];

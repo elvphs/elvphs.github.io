@@ -29,6 +29,7 @@ function doPost(e) {
     const req = JSON.parse(e.postData.contents);
     if (req.action === 'signup') out = signup_(req);
     else if (req.action === 'reveal') out = reveal_(req);
+    else if (req.action === 'message') out = message_(req);
     else if (req.action === 'count') { const rows = rows_(sheet_()); out = { ok: true, count: rows.length, names: rows.map(function (r) { return r[COL.name]; }), drawn: isDrawn_(rows) }; }
     else out = { ok: false, error: 'Unknown request.' };
   } catch (err) {
@@ -86,6 +87,67 @@ function reveal_(req) {
     ok: true, drawn: true, you: me[COL.name],
     recipient: { name: them[COL.name], items: parseItems_(them[COL.items]), notes: them[COL.notes] }
   };
+}
+
+const MSG_SHEET = 'Messages';
+const MSG_DAILY_LIMIT = 15;
+
+// Anonymous messages: a Santa asks their giftee, or a giftee answers their Santa.
+// The email comes from the ElvPHs, so neither side sees the other's address.
+function message_(req) {
+  const code = clean_(req.code, 20).toUpperCase();
+  const text = clean_(req.text, 1000);
+  const dir = req.dir === 'toSanta' ? 'toSanta' : 'toGiftee';
+  if (!text) return { ok: false, error: 'Write a message first.' };
+  const rows = rows_(sheet_());
+  const me = rows.find(function (r) { return String(r[COL.code]).toUpperCase() === code; });
+  if (!me) { Utilities.sleep(800); return { ok: false, error: "That code doesn't match any elf on our list. Check your email and try again." }; }
+  if (!isDrawn_(rows)) return { ok: false, error: "Names haven't been drawn yet, so there's nobody to message. Check back after the draw!" };
+  const myEmail = String(me[COL.email]).toLowerCase();
+  const to = dir === 'toGiftee'
+    ? rows.find(function (r) { return String(r[COL.email]).toLowerCase() === String(me[COL.givesTo]).toLowerCase(); })
+    : rows.find(function (r) { return String(r[COL.givesTo]).toLowerCase() === myEmail; });
+  if (!to) return { ok: false, error: 'Your match went missing. Please tell the organizer.' };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const log = msgSheet_();
+    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    const n = log.getLastRow() > 1 ? log.getRange(2, 1, log.getLastRow() - 1, 2).getValues().filter(function (r) {
+      return Utilities.formatDate(new Date(r[0]), Session.getScriptTimeZone(), 'yyyy-MM-dd') === today && String(r[1]).toLowerCase() === myEmail;
+    }).length : 0;
+    if (n >= MSG_DAILY_LIMIT) return { ok: false, error: "That's a lot of messages for one day! The elves need a rest. Try again tomorrow." };
+
+    const quote = '<blockquote style="margin:16px 0;padding:14px 16px;background:rgba(255,215,106,.1);border-left:4px solid #ffd76a;border-radius:8px;white-space:pre-wrap">' + esc_(text) + '</blockquote>';
+    const howTo = '<p>To reply, go to <a href="' + SITE_URL + '#ask" style="color:#ffd76a">' + SITE_URL + '#ask</a>, choose <b>' +
+      (dir === 'toGiftee' ? 'Answer my Santa' : 'Ask my giftee') + '</b>, and enter your secret code.</p>' +
+      '<p style="color:#c9d8cf;font-size:13px">Please don\'t reply to this email directly. Replies here don\'t go to your ' + (dir === 'toGiftee' ? 'Santa' : 'giftee') + ' and won\'t stay anonymous.</p>';
+    const intro = dir === 'toGiftee'
+      ? '<p>Psst! Your Secret Santa has a question for you:</p>'
+      : '<p>Good news! Your giftee answered your message:</p>';
+    MailApp.sendEmail({
+      to: to[COL.email], name: 'The ElvPHs',
+      subject: dir === 'toGiftee' ? '🎅 Your Secret Santa has a question' : '🎁 Your giftee replied',
+      htmlBody: letter_(to[COL.name], intro + quote + howTo)
+    });
+    log.appendRow([new Date(), myEmail, dir]); // only what the daily limit needs, so the log can't spoil who has whom
+    return { ok: true, toName: dir === 'toGiftee' ? to[COL.name] : 'your Secret Santa' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function msgSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(MSG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(MSG_SHEET);
+    sh.getRange(1, 1, 1, 3).setValues([['Sent', 'From (email)', 'Direction']]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.hideSheet();
+  }
+  return sh;
 }
 
 /* ---------------- organizer menu in the Sheet ---------------- */

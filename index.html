@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secret Santa</title>
-<meta name="claude:search" content="A Christmas Secret Santa website. Guests join with their name, email and a wish list of gift ideas or links, and receive a secret code. A row of cute festive critters with names shows who has joined. On the second tab they enter the code to unwrap a glowing gift that reveals who they are buying for. It looks like a snowy evergreen night lit by warm candlelight.">
+<meta name="claude:search" content="A Christmas Secret Santa website. Guests join with their name, email and a wish list of gift ideas or links, and receive a secret code. A row of cute festive critters with names shows who has joined. A third tab lets a giver and their giftee message each other anonymously through the site. On the second tab they enter the code to unwrap a glowing gift that reveals who they are buying for. It looks like a snowy evergreen night lit by warm candlelight.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,7 @@
   <nav class="tabs" role="tablist">
     <a href="#join" id="tab-join" role="tab">Join the exchange</a>
     <a href="#unwrap" id="tab-unwrap" role="tab">Reveal your giftee</a>
+    <a href="#ask" id="tab-ask" role="tab">Ask anonymously</a>
   </nav>
 </header>
 
@@ -101,6 +102,30 @@
     </form>
 
     <div id="result" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- ASK -->
+  <section class="card" id="view-ask" hidden>
+    <form id="askForm" novalidate>
+      <h2>Send a secret message</h2>
+      <p class="lead">Not sure about a size or a color? Ask away. The ElvPHs deliver your message by email, so nobody learns who sent it.</p>
+      <div class="seg" role="radiogroup" aria-label="Who is the message for">
+        <label><input type="radio" name="dir" value="toGiftee" checked><span>Ask my giftee</span></label>
+        <label><input type="radio" name="dir" value="toSanta"><span>Answer my Santa</span></label>
+      </div>
+      <p class="hint" id="askHint">Your giftee gets your question from The ElvPHs and can answer you here.</p>
+      <label for="askCode">Your secret code</label>
+      <input id="askCode" class="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TINSEL-7K3QP">
+      <label for="askText" id="askLabel">Your question</label>
+      <textarea id="askText" maxlength="1000" rows="4" placeholder="Do you prefer tea or coffee?"></textarea>
+      <p class="error" id="askError" role="alert"></p>
+      <button class="primary" id="askBtn" type="submit">Send via the ElvPHs</button>
+    </form>
+    <div class="done" id="askDone" hidden>
+      <h2>Message on its way</h2>
+      <p id="askDoneText"></p>
+      <button type="button" class="ghost" id="askAgain">Send another message</button>
+    </div>
   </section>
 
   <!-- WHO'S IN -->

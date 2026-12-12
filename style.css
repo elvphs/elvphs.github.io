@@ -121,6 +121,14 @@ button, a.primary { font: inherit; cursor: pointer; }
 .pines { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 140px; z-index: 1; pointer-events: none; }
 footer { text-align: center; color: rgba(201, 216, 207, .7); font-size: 13px; padding: 0 0 46px; }
 
+/* Ask anonymously */
+.seg { display: flex; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); margin-top: 4px; }
+.seg label { flex: 1; margin: 0; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-weight: 800; cursor: pointer; color: var(--soft); text-align: center; padding: 6px; }
+.seg input:checked + span { background: linear-gradient(var(--berry), var(--berry2)); color: #fff; }
+.seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+
 /* Who's in the sleigh */
 .center { text-align: center; }
 .crew { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; }
